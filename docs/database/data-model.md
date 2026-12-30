@@ -26,6 +26,10 @@ This first database slice defines only institutional tenancy, user accounts, rol
 | role_permission | Permission membership for a role |
 | audit_event | Append-only security and administrative event metadata |
 
+## PostgreSQL tenant isolation
+
+The follow-up migration enables row-level security (RLS) on organization-scoped tables. The API must set `epis.organization_id` with `SET LOCAL` inside each database transaction, only after deriving the organization from the authenticated server-side identity. The connection-pool integration must guarantee that this setting cannot leak between transactions. Runtime database roles must not own protected tables and must not have `BYPASSRLS`; migrations should run under a separate owner role. RLS is defense in depth, not a replacement for service-layer authorization or security tests.
+
 ## Authorization rules
 
 1. A user is active only when `app_user.status = 'active'`.
