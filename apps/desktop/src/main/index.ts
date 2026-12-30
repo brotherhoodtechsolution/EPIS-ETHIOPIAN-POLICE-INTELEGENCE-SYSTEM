@@ -10,7 +10,7 @@ function createWindow() {
     show: false,
     backgroundColor: "#f4f6f9",
     webPreferences: {
-      preload: join(import.meta.dirname, "../preload/index.js"),
+      preload: join(__dirname, "../preload/index.js"),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -21,7 +21,7 @@ function createWindow() {
   if (process.env.ELECTRON_RENDERER_URL) {
     void window.loadURL(process.env.ELECTRON_RENDERER_URL);
   } else {
-    void window.loadFile(join(import.meta.dirname, "../renderer/index.html"));
+    void window.loadFile(join(__dirname, "../renderer/index.html"));
   }
 }
 
