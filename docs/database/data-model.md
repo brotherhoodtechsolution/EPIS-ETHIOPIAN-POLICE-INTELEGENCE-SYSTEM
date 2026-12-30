@@ -1,0 +1,46 @@
+# Initial data model
+
+**Status:** design baseline; not approved for production use.
+
+This first database slice defines only institutional tenancy, user accounts, role-based authorization, and append-only audit metadata. It intentionally does not define operational case, person, intelligence, biometric, evidence-content, or investigative datasets. Those require separate legal, records-management, privacy, retention, and operational approvals.
+
+## Design goals
+
+- PostgreSQL is the central relational store. A local SQLite/SQLCipher store is a separate deployment concern; PostgreSQL-specific migrations must not be reused as SQLite migrations.
+- Every identity and authorization relationship is scoped to an organization.
+- Authorization is deny-by-default and enforced by the server on every request. Hiding a desktop control is not authorization.
+- Passwords are represented only by a modern password-hash string produced by an approved password-hashing library. Plaintext passwords and reversible password encryption are prohibited.
+- MFA recovery material and secrets must be encrypted with managed keys outside this schema; never store plaintext secrets.
+- Audit records are append-only, attributable, timestamped, and hash-linked. Hashes provide tamper evidence, not proof against a privileged database administrator; export/replication to independently controlled immutable storage is required for stronger assurance.
+- Use synthetic identities and test fixtures only in development.
+
+## Core entities
+
+| Entity | Purpose |
+| --- | --- |
+| organization | Institutional security and data-isolation boundary |
+| app_user | Login identity within one organization |
+| role | Named authorization grouping scoped to one organization |
+| permission | Stable machine-readable capability identifier |
+| user_role | Time-bounded role assignment |
+| role_permission | Permission membership for a role |
+| audit_event | Append-only security and administrative event metadata |
+
+## Authorization rules
+
+1. A user is active only when `app_user.status = 'active'`.
+2. Role assignments must be active and within their optional validity window.
+3. A role grants only explicitly assigned permissions.
+4. The API must resolve the authenticated user, organization, status, and effective permissions server-side. Never trust client-supplied organization IDs or role claims without validation.
+5. Administrative role changes, account disablement, authentication events, denied authorization checks, and audit-integrity failures should be audited.
+6. No default superuser role or wildcard permission is seeded by this migration. Provision initial administrators through a separately reviewed, audited bootstrap procedure.
+
+## Audit event requirements
+
+The application must calculate the event hash from a documented canonical serialization of the immutable event fields plus the previous event hash. Hash algorithm and canonicalization version must be recorded. Event creation and business action should share a transaction where feasible. Sequence allocation and hash chaining must be serialized per organization (for example, with a transaction-scoped advisory lock or a locked organization sequence row) to prevent forks under concurrent writes.
+
+Do not place passwords, tokens, MFA secrets, full sensitive record contents, or unnecessary personal data in audit payloads. Prefer opaque record identifiers and controlled event metadata.
+
+## Deployment gates
+
+Before operational use, complete threat modelling, independent security review, key-management design, backup/restore testing, retention and legal-hold policy, access recertification, incident response procedures, and institutional authorization. A migration existing in source control is not evidence that these controls are deployed.
