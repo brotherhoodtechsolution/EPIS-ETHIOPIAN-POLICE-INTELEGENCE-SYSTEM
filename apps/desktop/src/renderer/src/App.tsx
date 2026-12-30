@@ -41,7 +41,8 @@ function ModuleWorkspace({name}:{name:string}) {
   <aside className="mission-panel module-detail-panel"><div className="panel-heading"><div><span className="panel-kicker">INSPECTOR / DETAIL VIEW</span><h2>SELECTED ITEM</h2></div><span className="outline-action">PREVIEW</span></div>{item?<><div className="module-detail-code">{item[0]}</div><h3>{item[1]}</h3><p>{item[2]}</p><div className="module-detail-status"><small>WORKFLOW STATE</small><b>{item[3]}</b></div><div className="summary-box"><div className="summary-title">DEVELOPMENT RECORD</div><p>Illustrative synthetic content only. Not a real person, case, organization, location, or evidence item.</p></div><div className="trace-heading">REVIEW PRINCIPLES</div><div className="security-line"><i className="green-dot"/> Human verification required</div><div className="security-line"><i className="green-dot"/> Source and audit traceability</div><div className="security-line"><i className="amber-dot"/> No operational action available</div></>:<div className="module-empty">Select a record to inspect.</div>}</aside></div>
  </div>;
 }
-\nexport default function App() {
+
+export default function App() {
   const [activeTab,setActiveTab]=useState("TERMINAL");
   const [activeAction,setActiveAction]=useState("WHAT WOULD YOU LIKE TO DO?");
   const [selectedCase,setSelectedCase]=useState(queue[0]);
