@@ -2,6 +2,7 @@ import "reflect-metadata";
 import { Controller, Get, Module } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { InvestigationsModule } from "./investigations/investigations.module";
+import { CasesModule } from "./cases/cases.module";
 
 @Controller("api")
 class SystemController {
@@ -26,7 +27,7 @@ class SystemController {
   }
 }
 
-@Module({ controllers: [SystemController], imports: [InvestigationsModule] })
+@Module({ controllers: [SystemController], imports: [InvestigationsModule, CasesModule] })
 class AppModule {}
 
 async function bootstrap() {
