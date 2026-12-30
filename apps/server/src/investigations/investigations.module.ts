@@ -4,6 +4,7 @@ import {
   Controller,
   Get,
   Injectable,
+  Module,
   NotFoundException,
   Param,
   Patch,
@@ -196,3 +197,10 @@ export class InvestigationsController {
     return this.investigations.addEvent(id, body);
   }
 }
+
+@Module({
+  controllers: [InvestigationsController],
+  providers: [InvestigationsService],
+  exports: [InvestigationsService],
+})
+export class InvestigationsModule {}
