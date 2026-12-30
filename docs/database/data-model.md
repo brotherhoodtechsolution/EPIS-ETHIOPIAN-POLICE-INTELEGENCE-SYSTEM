@@ -48,3 +48,16 @@ Do not place passwords, tokens, MFA secrets, full sensitive record contents, or 
 ## Deployment gates
 
 Before operational use, complete threat modelling, independent security review, key-management design, backup/restore testing, retention and legal-hold policy, access recertification, incident response procedures, and institutional authorization. A migration existing in source control is not evidence that these controls are deployed.
+
+
+## Case and investigation workspace (migration 003)
+
+Migration `003_case_investigation.sql` adds organization-scoped records for:
+- `case_record`: a case reference, title, summary, classification, lifecycle status, and creator.
+- `investigation`: a case-linked investigation with an objective, lead user, and lifecycle status.
+- `investigation_task`: assigned work items with a constrained status and optional due date.
+- `investigation_activity`: attributable notes and activity events.
+
+All four tables enforce organization isolation with PostgreSQL row-level security. Composite foreign keys prevent a case, investigation, task, or user relationship from crossing organization boundaries. The activity table rejects ordinary UPDATE and DELETE operations; it is append-only at the database trigger level. This is not a replacement for the separate hash-linked `audit_event` stream.
+
+The schema deliberately stores operational workflow metadata, not person profiles, biometric identifiers, intelligence assessments, or evidence content. It does not implement authentication, permission checks, encryption-at-rest configuration, retention, or the API transaction wrapper that sets `epis.organization_id`. Those controls must be implemented and tested before the tables are used by an application. No migration has been run against a live database as part of this source change.
