@@ -43,8 +43,23 @@ function ModuleWorkspace({name}:{name:string}) {
 }
 
 
+type CaseApiRecord = {
+ id:string; title:string; category:string; summary:string;
+ status:"DRAFT"|"AWAITING REVIEW"|"IN PROGRESS";
+ createdAt:string; updatedAt:string;
+};
+const CASE_API="http://127.0.0.1:3000/v1/api/cases";
+function mapCase(record:CaseApiRecord):string[]{
+ return [record.id,record.title,record.category+" · "+record.summary,record.status];
+}
+async function caseRequest(options:RequestInit={}){
+ const response=await fetch(CASE_API,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
+ const payload=await response.json().catch(()=>({message:"The server returned an unreadable response."}));
+ if(!response.ok)throw new Error(payload.message||`Request failed (${response.status})`);
+ return payload;
+}
 function CaseBoardWorkspace() {
- const [records,setRecords]=useState<string[][]>(workspacePages["CASE BOARD"].records.map(row=>[...row]));
+ const [records,setRecords]=useState<string[][]>([]);
  const [query,setQuery]=useState("");
  const [selected,setSelected]=useState(0);
  const [showCreate,setShowCreate]=useState(false);
@@ -52,22 +67,38 @@ function CaseBoardWorkspace() {
  const [category,setCategory]=useState("GENERAL REPORT");
  const [summary,setSummary]=useState("");
  const [error,setError]=useState("");
+ const [apiError,setApiError]=useState("");
+ const [loading,setLoading]=useState(true);
+ const [saving,setSaving]=useState(false);
+ async function loadCases(){
+  setLoading(true);setApiError("");
+  try{const result=await caseRequest();setRecords((result.items||[]).map(mapCase));setSelected(0);}
+  catch(err){setApiError(err instanceof Error?err.message:"Unable to load case records.");}
+  finally{setLoading(false);}
+ }
+ useEffect(()=>{void loadCases();},[]);
  const filtered=records.filter(row=>row.join(" ").toLowerCase().includes(query.toLowerCase()));
  const item=filtered[Math.min(selected,Math.max(0,filtered.length-1))];
- function createCase(){
-  const cleanTitle=title.trim(); const cleanSummary=summary.trim();
+ async function createCase(){
+  const cleanTitle=title.trim();const cleanSummary=summary.trim();
   if(!cleanTitle){setError("Enter a case title before saving.");return;}
   if(!cleanSummary){setError("Add a short intake summary before saving.");return;}
-  const id="EPIS-LOCAL-"+String(records.length+1).padStart(3,"0");
-  const next=[id,cleanTitle,category+" · "+cleanSummary,"DRAFT"];
-  setRecords(current=>[next,...current]);setSelected(0);setQuery("");setTitle("");setSummary("");setCategory("GENERAL REPORT");setError("");setShowCreate(false);
+  setSaving(true);setError("");setApiError("");
+  try{
+   const result=await caseRequest({method:"POST",body:JSON.stringify({title:cleanTitle,category,summary:cleanSummary})});
+   setRecords(current=>[mapCase(result.item),...current]);setSelected(0);setQuery("");
+   setTitle("");setSummary("");setCategory("GENERAL REPORT");setError("");setShowCreate(false);
+  }catch(err){setError(err instanceof Error?err.message:"Unable to save case to the development API.");}
+  finally{setSaving(false);}
  }
  return <div className="module-workspace">
-  <div className="module-page-heading"><div><span className="panel-kicker">CASE MANAGEMENT / REGISTER</span><h1>CASE BOARD</h1><p>Create and review synthetic case intake records in this local development session.</p></div><button className="case-create-button" onClick={()=>{setShowCreate(value=>!value);setError("");}}>{showCreate?"CLOSE FORM":"+ REGISTER CASE"}</button></div>
-  <div className="module-summary-grid"><article className="mission-panel module-summary"><small>CASES IN SESSION</small><b>{records.length.toString().padStart(2,"0")}</b><span>Seeded and locally created samples</span></article><article className="mission-panel module-summary"><small>WORKSPACE MODE</small><b>LOCAL</b><span>Session-only · not persisted</span></article><article className="mission-panel module-summary"><small>CASE REVIEW</small><b>HUMAN</b><span>Manual review required</span></article></div>
-  {showCreate&&<section className="mission-panel case-create-panel"><div className="panel-heading"><div><span className="panel-kicker">NEW RECORD / INTAKE</span><h2>REGISTER DEMONSTRATION CASE</h2></div><span className="count-chip">LOCAL DRAFT</span></div><div className="case-form-grid"><label>CASE TITLE<input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Enter a descriptive case title" maxLength={100}/></label><label>CASE CATEGORY<select value={category} onChange={e=>setCategory(e.target.value)}><option>GENERAL REPORT</option><option>PROPERTY REPORT</option><option>INCIDENT REPORT</option><option>SCENE DOCUMENTATION</option><option>OTHER</option></select></label><label className="case-summary-field">INTAKE SUMMARY<textarea value={summary} onChange={e=>setSummary(e.target.value)} placeholder="Briefly describe the synthetic intake information…" maxLength={500}/></label></div>{error&&<p className="case-form-error">{error}</p>}<div className="case-form-actions"><span>Use synthetic sample information only. This draft is not sent to the server.</span><button onClick={createCase}>SAVE LOCAL DRAFT</button></div></section>}
-  <div className="module-columns"><section className="mission-panel module-list-panel"><div className="panel-heading"><div><span className="panel-kicker">CASE REGISTER / SEARCH</span><h2>AVAILABLE CASE RECORDS</h2></div><span className="live-dot">● LOCAL</span></div><label className="module-search">⌕ <input value={query} onChange={e=>{setQuery(e.target.value);setSelected(0);}} placeholder="Search case number, title or category"/></label><div className="module-record-list">{filtered.map((row,index)=><button key={row[0]} className={index===selected?"module-record selected":"module-record"} onClick={()=>setSelected(index)}><span><b>{row[1]}</b><small>{row[0]} · {row[2]}</small></span><i>{row[3]}</i></button>)}{filtered.length===0&&<div className="module-empty">No matching case records.</div>}</div></section>
-  <aside className="mission-panel module-detail-panel"><div className="panel-heading"><div><span className="panel-kicker">CASE INSPECTOR / DETAILS</span><h2>SELECTED CASE</h2></div><span className="outline-action">DRAFT VIEW</span></div>{item?<><div className="module-detail-code">{item[0]}</div><h3>{item[1]}</h3><p>{item[2]}</p><div className="module-detail-status"><small>CASE STATUS</small><b>{item[3]}</b></div><div className="summary-box"><div className="summary-title">RECORD HANDLING</div><p>This is a synthetic development record held in renderer memory only. It is cleared when the application session is restarted.</p></div><div className="trace-heading">INTAKE CONTROL</div><div className="security-line"><i className="green-dot"/> Case title and category recorded</div><div className="security-line"><i className="green-dot"/> Human review remains required</div><div className="security-line"><i className="amber-dot"/> No server persistence configured</div></>:<div className="module-empty">Select a case to inspect.</div>}</aside></div>
+  <div className="module-page-heading"><div><span className="panel-kicker">CASE MANAGEMENT / REGISTER</span><h1>CASE BOARD</h1><p>Create and review synthetic case intake records through the local development API.</p></div><button className="case-create-button" onClick={()=>{setShowCreate(value=>!value);setError("");}}>{showCreate?"CLOSE FORM":"+ REGISTER CASE"}</button></div>
+  <div className="module-summary-grid"><article className="mission-panel module-summary"><small>CASES IN SESSION</small><b>{records.length.toString().padStart(2,"0")}</b><span>API-backed synthetic records</span></article><article className="mission-panel module-summary"><small>WORKSPACE MODE</small><b>API</b><span>Process-memory development storage</span></article><article className="mission-panel module-summary"><small>CASE REVIEW</small><b>HUMAN</b><span>Manual review required</span></article></div>
+  <div className="summary-box"><div className="summary-title">DEVELOPMENT API CONNECTION</div><p>Case records are loaded and saved through the local EPIS API. They remain in server process memory and are lost when the server restarts. Synthetic data only.</p></div>
+  {apiError&&<p className="case-form-error">{apiError} <button onClick={()=>void loadCases()}>RETRY</button></p>}
+  {showCreate&&<section className="mission-panel case-create-panel"><div className="panel-heading"><div><span className="panel-kicker">NEW RECORD / INTAKE</span><h2>REGISTER DEMONSTRATION CASE</h2></div><span className="count-chip">API DRAFT</span></div><div className="case-form-grid"><label>CASE TITLE<input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Enter a descriptive case title" maxLength={100}/></label><label>CASE CATEGORY<select value={category} onChange={e=>setCategory(e.target.value)}><option>GENERAL REPORT</option><option>PROPERTY REPORT</option><option>INCIDENT REPORT</option><option>SCENE DOCUMENTATION</option><option>OTHER</option></select></label><label className="case-summary-field">INTAKE SUMMARY<textarea value={summary} onChange={e=>setSummary(e.target.value)} placeholder="Briefly describe the synthetic intake information…" maxLength={1000}/></label></div>{error&&<p className="case-form-error">{error}</p>}<div className="case-form-actions"><span>Use synthetic sample information only. Saved to the local development API.</span><button disabled={saving} onClick={()=>void createCase()}>{saving?"SAVING…":"SAVE CASE DRAFT"}</button></div></section>}
+  <div className="module-columns"><section className="mission-panel module-list-panel"><div className="panel-heading"><div><span className="panel-kicker">CASE REGISTER / SEARCH</span><h2>AVAILABLE CASE RECORDS</h2></div><span className="live-dot">● API</span></div><label className="module-search">⌕ <input value={query} onChange={e=>{setQuery(e.target.value);setSelected(0);}} placeholder="Search case number, title or category"/></label><div className="module-record-list">{loading?<div className="module-empty">Loading case records from EPIS API…</div>:filtered.map((row,index)=><button key={row[0]} className={index===selected?"module-record selected":"module-record"} onClick={()=>setSelected(index)}><span><b>{row[1]}</b><small>{row[0]} · {row[2]}</small></span><i>{row[3]}</i></button>)}{!loading&&filtered.length===0&&<div className="module-empty">No matching case records.</div>}</div></section>
+  <aside className="mission-panel module-detail-panel"><div className="panel-heading"><div><span className="panel-kicker">CASE INSPECTOR / DETAILS</span><h2>SELECTED CASE</h2></div><span className="outline-action">API VIEW</span></div>{item?<><div className="module-detail-code">{item[0]}</div><h3>{item[1]}</h3><p>{item[2]}</p><div className="module-detail-status"><small>CASE STATUS</small><b>{item[3]}</b></div><div className="summary-box"><div className="summary-title">RECORD HANDLING</div><p>This synthetic development record is held in the local API process memory. It is cleared when the server process is restarted.</p></div><div className="trace-heading">INTAKE CONTROL</div><div className="security-line"><i className="green-dot"/> Case title and category recorded</div><div className="security-line"><i className="green-dot"/> Human review remains required</div><div className="security-line"><i className="amber-dot"/> Durable database persistence not configured</div></>:<div className="module-empty">{loading?"Loading selected case…":"Select a case to inspect."}</div>}</aside></div>
  </div>;
 }
 
