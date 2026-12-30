@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const topTabs = ["TERMINAL", "MISSION QUEUE", "DATA SOURCES", "CASE BOARD", "EVIDENCE", "INVESTIGATION", "SYNTHESIS", "TARGET PROFILES", "INVESTIGATOR", "AI TASK MANAGER"];
 const queue = [
