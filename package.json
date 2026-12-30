@@ -3,6 +3,9 @@
   "version":"0.1.0",
   "private":true,
   "packageManager":"pnpm@10.0.0",
+  "pnpm": {
+    "onlyBuiltDependencies": ["electron", "esbuild"]
+  },
   "engines":{"node":">=22.0.0"},
   "scripts":{
     "dev":"pnpm --parallel --filter @epis/server --filter @epis/desktop dev",
