@@ -7,9 +7,13 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "format:check": "prettier --check .",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "dev": "pnpm --parallel --filter @epis/server --filter @epis/desktop dev",
+    "dev:server": "pnpm --filter @epis/server dev",
+    "dev:desktop": "pnpm --filter @epis/desktop dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "prettier": "^3.5.0",
