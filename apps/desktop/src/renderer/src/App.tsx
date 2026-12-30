@@ -1,43 +1,48 @@
 import { useState } from "react";
 
-const navigation = [
-  { group: "WORKSPACE", items: ["Overview", "Cases", "Investigations", "Persons & witnesses", "Evidence", "Crime scenes"] },
-  { group: "INTELLIGENCE", items: ["Investigation timeline", "Digital forensics", "Analytics", "Reports"] },
-  { group: "ADMINISTRATION", items: ["Users & access", "Organizations", "Audit & security", "Backup & recovery", "Settings"] },
+const topTabs = ["TERMINAL", "MISSION QUEUE", "DATA SOURCES", "CASE BOARD", "SYNTHESIS", "TARGET PROFILES", "INVESTIGATOR", "AI TASK MANAGER"];
+const queue = [
+  { id: "EPIS-DEMO-014", title: "Missing property report", type: "CASE INTAKE", status: "AWAITING REVIEW", tone: "amber" },
+  { id: "EPIS-DEMO-018", title: "Evidence receipt review", type: "EVIDENCE", status: "IN PROGRESS", tone: "blue" },
+  { id: "EPIS-DEMO-021", title: "Scene documentation", type: "SCENE RECORD", status: "DRAFT", tone: "green" },
 ];
-
-const modules = [
-  { name: "Cases", description: "Case registration and lifecycle", icon: "CA" },
-  { name: "Investigations", description: "Tasks, leads and case activity", icon: "IN" },
-  { name: "Persons & witnesses", description: "Controlled person records", icon: "PW" },
-  { name: "Evidence", description: "Evidence register and custody", icon: "EV" },
-  { name: "Crime scenes", description: "Scene records and observations", icon: "CS" },
-  { name: "Reports", description: "Reviewed operational reports", icon: "RP" },
+const actions = ["REGISTER CASE", "REVIEW EVIDENCE", "VIEW TIMELINE", "OPEN REPORT"];
+const connections = [
+  { label: "CASE RECORD", value: "EPIS-DEMO-014", note: "Linked evidence register", tone: "blue" },
+  { label: "EVIDENCE ITEM", value: "EV-DEMO-003", note: "Custody review pending", tone: "amber" },
+  { label: "ACTIVITY LOG", value: "AUD-DEMO-027", note: "Latest workspace event", tone: "green" },
 ];
-
+function NetworkGraph() {
+  const nodes = [[30,35],[66,24],[102,48],[139,29],[177,53],[211,31],[244,56],[46,88],[83,106],[120,83],[157,112],[194,91],[228,119],[265,90],[24,145],[65,151],[104,137],[145,160],[184,145],[222,163],[257,145]];
+  const links = [[0,1],[0,7],[1,2],[1,8],[2,3],[2,9],[3,4],[3,10],[4,5],[4,11],[5,6],[5,12],[6,13],[7,8],[7,14],[8,9],[8,15],[9,10],[9,16],[10,11],[10,17],[11,12],[11,18],[12,13],[12,19],[13,20],[14,15],[15,16],[16,17],[17,18],[18,19],[19,20],[2,7],[4,9],[6,11],[8,17],[10,19]];
+  return <svg className="network-graph" viewBox="0 0 290 185" role="img" aria-label="Illustrative network of synthetic case and evidence records">{links.map(([a,b],i)=><line key={i} x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]} className="graph-link"/>)}{nodes.map(([x,y],i)=><circle key={i} cx={x} cy={y} r={i===9?7:4.4} className={i===9?"graph-node selected":i%5===0?"graph-node alt":"graph-node"}/>)}</svg>;
+}
+function RadarChart() {
+  return <svg viewBox="0 0 300 205" className="radar-chart" role="img" aria-label="Synthetic workspace readiness radar chart"><g className="radar-grid"><polygon points="150,24 220,75 193,157 107,157 80,75"/><polygon points="150,48 201,85 181,145 119,145 99,85"/><polygon points="150,72 181,95 169,133 131,133 119,95"/><path d="M150 24V157 M80 75L220 75 M107 157L193 157 M80 75L193 157 M220 75L107 157"/></g><polygon className="radar-fill" points="150,44 197,91 177,139 124,145 101,87"/><polyline className="radar-line" points="150,44 197,91 177,139 124,145 101,87 150,44"/><g className="radar-labels"><text x="150" y="14" textAnchor="middle">ACCESS</text><text x="235" y="72">AUDIT</text><text x="202" y="177">EVIDENCE</text><text x="98" y="177" textAnchor="end">WORKFLOW</text><text x="65" y="72" textAnchor="end">SECURITY</text></g></svg>;
+}
 export default function App() {
-  const [active, setActive] = useState("Overview");
-  const [language, setLanguage] = useState("EN");
-  return (
-    <div className="shell">
-      <aside className="sidebar">
-        <div className="brand"><div className="brand-mark">E</div><div><strong>EPIS</strong><small>INTELLIGENCE SYSTEM</small></div></div>
-        <div className="workspace-label">INSTITUTIONAL WORKSPACE</div>
-        <nav>{navigation.map(section => <div className="nav-section" key={section.group}><div className="nav-heading">{section.group}</div>{section.items.map(item => <button key={item} className={active === item ? "nav-item active" : "nav-item"} onClick={() => setActive(item)}><span className="nav-dot" />{item}</button>)}</div>)}</nav>
-        <div className="sidebar-bottom"><div className="secure-indicator"><span /> Secure workspace</div><small>Development preview · Synthetic data only</small></div>
+  const [activeTab,setActiveTab]=useState("TERMINAL");
+  const [activeAction,setActiveAction]=useState("WHAT WOULD YOU LIKE TO DO?");
+  const [selectedCase,setSelectedCase]=useState(queue[0]);
+  const [language,setLanguage]=useState("EN");
+  return <div className="mission-shell">
+    <header className="mission-topbar"><div className="mission-brand"><span className="mission-emblem">E</span><strong>EPIS <i>MISSION CONTROL</i></strong><span className="pro-tag">DEV</span></div><nav className="mission-tabs">{topTabs.map(tab=><button key={tab} className={activeTab===tab?"mission-tab active":"mission-tab"} onClick={()=>setActiveTab(tab)}>{tab}</button>)}</nav><div className="top-right"><span className="secure-tag">◈ SECURE WORKSPACE</span><button className="language" onClick={()=>setLanguage(language==="EN"?"አማ":"EN")}>{language}</button></div></header>
+    <div className="signal-strip"><span className="signal-alert">● DEVELOPMENT MODE</span><span className="signal-purple">SYNTHETIC DATA</span><strong>WORKSPACE STATUS</strong><span>All modules local · No external connections</span><span className="signal-spacer"/><span>SESSION: <b>LOCAL</b></span><span>ACCESS: <b>PREVIEW</b></span><span>SYNC: <b>DISABLED</b></span></div>
+    <div className="telemetry-strip"><div><small>WORKSPACE</small><b>EPIS / DEMO</b></div><div><small>CASE RECORDS</small><b>03</b></div><div><small>OPEN REVIEWS</small><b className="amber-text">02</b></div><div><small>EVIDENCE ITEMS</small><b>04</b></div><div><small>ACTIVE USERS</small><b>01</b></div><div><small>DATA SOURCE</small><b>LOCAL ONLY</b></div><div><small>ENCRYPTION</small><b className="amber-text">PENDING</b></div><div><small>AUDIT LOG</small><b className="green-text">PREVIEW</b></div><div><small>SYSTEM</small><b className="green-text">ONLINE</b></div></div>
+    <main className="mission-layout">
+      <section className="left-column">
+        <article className="mission-panel graph-panel"><div className="panel-heading"><div><span className="panel-kicker">01 / RELATIONSHIP VIEW</span><h2>CASE & EVIDENCE GRAPH</h2></div><span className="live-dot">● LOCAL</span></div><div className="graph-toolbar"><span>⌕ Search synthetic records</span><span>FILTERS　⋮</span></div><div className="graph-frame"><NetworkGraph/><div className="graph-legend"><span><i className="legend-case"/> CASE</span><span><i className="legend-evidence"/> EVIDENCE</span><span><i className="legend-event"/> EVENT</span></div></div><div className="graph-selected"><div><b>EPIS-DEMO-014</b><small>Selected synthetic case record</small></div><span className="outline-action">VIEW RECORD</span></div></article>
+        <article className="mission-panel queue-panel"><div className="panel-heading"><div><span className="panel-kicker">02 / WORK QUEUE</span><h2>MISSION CONTROL</h2></div><span className="count-chip">03 ITEMS</span></div><div className="queue-tabs"><button className="queue-tab active">MY QUEUE <b>03</b></button><button className="queue-tab">REVIEWS <b>02</b></button><button className="queue-tab">DRAFTS <b>01</b></button></div><div className="queue-list">{queue.map(item=><button key={item.id} className={selectedCase.id===item.id?"queue-item selected":"queue-item"} onClick={()=>setSelectedCase(item)}><span className="queue-item-top"><b>{item.title}</b><i className={item.tone}>{item.status}</i></span><span className="queue-item-bottom">{item.id} <em>{item.type}</em></span></button>)}</div></article>
+      </section>
+      <section className="center-column">
+        <article className="command-stage"><div className="stage-orbit orbit-one"/><div className="stage-orbit orbit-two"/><div className="command-core"><div className="command-icon">⌘</div><span className="panel-kicker">EPIS WORKSPACE ASSIST</span><h1>{activeAction}</h1><p>Select an action and enter a query.</p><div className="command-search">⌕　Search cases, evidence, reports…</div><div className="quick-actions">{actions.map(action=><button key={action} onClick={()=>setActiveAction(action)}>{action}</button>)}</div></div><div className="stage-caption">● HUMAN REVIEW REQUIRED · NO AUTOMATED DECISIONS</div></article>
+        <article className="mission-panel radar-panel"><div className="panel-heading"><div><span className="panel-kicker">03 / PLATFORM STATUS</span><h2>SECURITY & WORKFLOW READINESS</h2></div><span className="panel-note">ILLUSTRATIVE</span></div><RadarChart/><div className="radar-foot"><span><i className="green-dot"/> Renderer isolation</span><span><i className="amber-dot"/> Database encryption pending</span></div></article>
+      </section>
+      <aside className="right-column">
+        <article className="mission-panel inspector-panel"><div className="inspector-tabs"><span className="active">INSPECTOR</span><span>ACTIVITY</span><span>KEYS</span></div><div className="panel-heading profile-heading"><div><span className="panel-kicker">SELECTED RECORD</span><h2>CASE PROFILE</h2></div><span className="outline-action">DETAILS</span></div><div className="profile-card"><div className="profile-avatar">C</div><div><b>{selectedCase.id}</b><small>{selectedCase.title}</small><small>CLASSIFICATION: DEVELOPMENT SAMPLE</small></div></div><div className="summary-box"><div className="summary-title"><span>▣</span> RECORD SUMMARY</div><p>Synthetic demonstration content for interface testing. Verify all information against approved source records before operational use.</p></div><div className="trace-heading">REVIEW CHECKLIST <span>HUMAN-LED</span></div><div className="review-steps"><div><b>01</b><small>REGISTER</small></div><div><b>02</b><small>VERIFY</small></div><div><b>03</b><small>REVIEW</small></div><div><b>04</b><small>APPROVE</small></div></div><div className="recommended-heading">RECOMMENDED WORKSPACE ACTIONS</div><button className="recommendation" onClick={()=>setActiveAction("REVIEW CASE DOCUMENTATION")}><span>↗</span><div><b>Review case documentation</b><small>Open selected record and audit history</small></div><i>›</i></button><button className="recommendation" onClick={()=>setActiveAction("CHECK EVIDENCE CUSTODY")}><span>⌑</span><div><b>Check evidence custody</b><small>Review recorded custody events</small></div><i>›</i></button></article>
+        <article className="mission-panel connections-panel"><div className="panel-heading"><div><span className="panel-kicker">04 / RECENT ACTIVITY</span><h2>RECORD CONNECTIONS</h2></div><span className="live-dot">LOCAL</span></div>{connections.map(item=><div className="connection-row" key={item.value}><span className={`connection-icon ${item.tone}`}>◇</span><div><small>{item.label}</small><b>{item.value}</b><em>{item.note}</em></div><span className="connection-arrow">↗</span></div>)}</article>
       </aside>
-      <main className="main">
-        <header className="topbar"><div className="breadcrumb">EPIS <span>/</span> {active}</div><div className="top-actions"><span className="environment">DEVELOPMENT</span><button className="language" onClick={() => setLanguage(language === "EN" ? "አማ" : "EN")}>{language}</button><div className="avatar">AD</div></div></header>
-        <div className="content">
-          <div className="page-heading"><div><div className="eyebrow">INSTITUTIONAL OPERATIONS</div><h1>{active === "Overview" ? "Command overview" : active}</h1><p>Situational awareness and coordinated operational information.</p></div><div className="date-chip">LOCAL WORKSPACE <b>●</b></div></div>
-          <div className="notice"><span className="notice-icon">i</span><div><strong>Development environment</strong><p>This preview contains no operational records. Use synthetic data only. No live police, identity, biometric or external systems are connected.</p></div></div>
-          <section className="stats"><article className="stat-card"><div className="stat-label">REGISTERED CASES</div><div className="stat-value">—</div><div className="stat-foot">Awaiting approved data setup</div></article><article className="stat-card"><div className="stat-label">ACTIVE INVESTIGATIONS</div><div className="stat-value">—</div><div className="stat-foot">No operational data loaded</div></article><article className="stat-card"><div className="stat-label">EVIDENCE ITEMS</div><div className="stat-value">—</div><div className="stat-foot">Evidence register not initialized</div></article><article className="stat-card"><div className="stat-label">PENDING REVIEWS</div><div className="stat-value">—</div><div className="stat-foot">Workflow configuration pending</div></article></section>
-          <section className="section-head"><div><div className="eyebrow">APPLICATION MODULES</div><h2>Workspace modules</h2></div><span className="module-count">15 MODULE AREAS</span></section>
-          <section className="module-grid">{modules.map(module => <button className="module-card" key={module.name} onClick={() => setActive(module.name)}><span className="module-icon">{module.icon}</span><span className="module-copy"><strong>{module.name}</strong><small>{module.description}</small></span><span className="arrow">↗</span></button>)}</section>
-          <section className="bottom-grid"><article className="panel"><div className="panel-title"><div><div className="eyebrow">SYSTEM FOUNDATION</div><h2>Readiness checklist</h2></div><span className="status-pill">IN PROGRESS</span></div><div className="check-row"><span className="check pending">•</span><span>Workspace and desktop shell</span><b>Foundation</b></div><div className="check-row"><span className="check pending">•</span><span>Identity and access controls</span><b>Pending</b></div><div className="check-row"><span className="check pending">•</span><span>Encrypted local data layer</span><b>Pending</b></div><div className="check-row"><span className="check pending">•</span><span>Audit and evidence integrity</span><b>Pending</b></div></article><article className="panel"><div className="eyebrow">SECURITY POSTURE</div><h2>Security by design</h2><p className="panel-description">Privileged capabilities remain disabled until authentication, authorization, audit and institutional approval controls are implemented and verified.</p><div className="security-line"><span className="security-dot" /> Renderer isolation configured</div><div className="security-line"><span className="security-dot" /> No unrestricted preload APIs</div><div className="security-line"><span className="security-dot muted" /> Database encryption not yet implemented</div></article></section>
-          <footer>EPIS · Ethiopian Police Intelligence System <span>Prototype foundation · Not approved for operational use</span></footer>
-        </div>
-      </main>
-    </div>
-  );
+    </main>
+    <footer className="mission-footer"><span>EPIS · ETHIOPIAN POLICE INTELLIGENCE SYSTEM</span><span>DEVELOPMENT PREVIEW · SYNTHETIC DATA ONLY · NOT FOR OPERATIONAL USE</span><span>LOCAL SESSION / {language}</span></footer>
+  </div>;
 }
