@@ -4,6 +4,7 @@ import {
   Controller,
   Get,
   Injectable,
+  Inject,
   Module,
   Post,
 } from "@nestjs/common";
@@ -101,7 +102,7 @@ export class CasesService {
 
 @Controller("api/cases")
 export class CasesController {
-  constructor(private readonly cases: CasesService) {}
+  constructor(@Inject(CasesService) private readonly cases: CasesService) {}
 
   @Get()
   list() {
