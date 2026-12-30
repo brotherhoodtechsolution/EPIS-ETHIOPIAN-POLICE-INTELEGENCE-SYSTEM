@@ -4,6 +4,7 @@ import {
   Controller,
   Get,
   Injectable,
+  Inject,
   Module,
   NotFoundException,
   Param,
@@ -153,7 +154,10 @@ export class InvestigationsService {
 
 @Controller("api/investigations")
 export class InvestigationsController {
-  constructor(private readonly investigations: InvestigationsService) {}
+  constructor(
+    @Inject(InvestigationsService)
+    private readonly investigations: InvestigationsService,
+  ) {}
 
   @Get()
   list() {
